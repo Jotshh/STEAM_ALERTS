@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pytest
 import requests
@@ -69,6 +69,23 @@ def test_embed_highlights_new_lowest_price(make_deal):
     assert "R$ 120,00" in record_field["value"]
     assert embed["color"] == 0xF1C40F
     assert "Ver promoção na Steam" in embed["fields"][-1]["value"]
+
+
+def test_embed_new_record_shows_observation_date_only_when_it_is_older(make_deal):
+    previous = LowestPrice(12000, "BRL", NOW - timedelta(days=9))
+    fresh = PriceHistoryUpdate(LowestPrice(9999, "BRL", NOW), previous, True, False)
+    older = PriceHistoryUpdate(
+        LowestPrice(9999, "BRL", NOW - timedelta(days=2)), previous, True, False
+    )
+
+    def record_value(update):
+        embed = build_embed(make_deal(50), NOW, price_update=update)
+        return next(f for f in embed["fields"] if "NOVO MENOR" in f["name"])["value"]
+
+    assert "Registrado em" not in record_value(fresh)
+    old_value = record_value(older)
+    local = (NOW - timedelta(days=2)).astimezone(timezone(timedelta(hours=-3)))
+    assert f"Registrado em {local:%d/%m/%Y %H:%M} (Brasília)" in old_value
 
 
 def test_embed_distinguishes_first_observation_from_steam_record(make_deal):

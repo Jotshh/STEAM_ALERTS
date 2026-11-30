@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from steam_alert.alert_manager import AlertStore, AlertStoreError
+from steam_alert.alert_manager import AlertStore, AlertStoreError, normalize_currency
 from steam_alert.deal_detector import Action, Decision
 
 NOW = datetime(2026, 11, 19, 18, 0, tzinfo=timezone.utc)
@@ -197,3 +197,59 @@ def test_corrupt_file_raises(tmp_path, content):
     path.write_text(content)
     with pytest.raises(AlertStoreError):
         AlertStore(path).load()
+
+
+@pytest.mark.parametrize("value,expected", [
+    ("brl", "BRL"), (" usd ", "USD"), ("BRL", "BRL"),
+    ("BR", None), ("BRL1", None), ("", None), ("R$ ", None), (None, None), (123, None),
+])
+def test_normalize_currency(value, expected):
+    assert normalize_currency(value) == expected
+
+
+def test_price_tie_is_not_a_new_record(tmp_path, make_deal):
+    store = AlertStore(tmp_path / "alerts.json")
+    first = store.record_lowest_price(make_deal(50), NOW)
+
+    tie = store.record_lowest_price(make_deal(50), NOW + timedelta(hours=1))
+
+    assert tie.is_new_record is False and tie.first_observation is False
+    assert tie.record == first.record
+    assert store.get(1091500).lowest_prices["BRL"].observed_at == NOW
+
+
+def _record(store, make_deal, initial, when):
+    return store.record_lowest_price(make_deal(50, initial=initial), when)
+
+
+def test_pending_record_chain_keeps_original_previous(tmp_path, make_deal):
+    store = AlertStore(tmp_path / "alerts.json")
+    _record(store, make_deal, 19999, NOW)                       # 100,00
+    second = _record(store, make_deal, 17999, NOW + timedelta(hours=1))   # 90,00
+    store.mark_price_notification_pending(1091500, second)
+    third = _record(store, make_deal, 15999, NOW + timedelta(hours=2))    # 80,00
+
+    chained = store.chain_with_pending(1091500, third)
+    assert (chained.record.price, chained.previous.price) == (8000, 10000)
+
+    store.mark_price_notification_pending(1091500, third)
+    pending = store.get_pending_price_notification(1091500, "BRL")
+    assert (pending.record.price, pending.previous.price) == (8000, 10000)
+
+    store.save()
+    again = AlertStore(store.path)
+    again.load()
+    reloaded = again.get_pending_price_notification(1091500, "BRL")
+    assert (reloaded.record.price, reloaded.previous.price) == (8000, 10000)
+
+
+def test_chain_ignores_non_records_and_currencies_without_pending(tmp_path, make_deal):
+    store = AlertStore(tmp_path / "alerts.json")
+    first = _record(store, make_deal, 19999, NOW)
+    assert store.chain_with_pending(1091500, first) is first
+
+    second = _record(store, make_deal, 17999, NOW + timedelta(hours=1))
+    store.mark_price_notification_pending(1091500, second)
+    tie = store.record_lowest_price(make_deal(50, initial=17999), NOW + timedelta(hours=2))
+    assert store.chain_with_pending(1091500, tie) is tie
+    assert store.get_pending_price_notification(1091500, "USD") is None
