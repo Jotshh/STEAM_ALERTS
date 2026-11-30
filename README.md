@@ -72,12 +72,64 @@ Na primeira observação, o alerta deixa claro que se trata do primeiro preço v
 monitor — não de um recorde histórico da Steam.
 
 Cada moeda mantém um histórico independente: o monitor não converte nem compara moedas
-diferentes e não apaga o registro anterior quando a moeda da consulta muda. Consultas com
-erro, jogo indisponível, preço ausente/inválido e jogos gratuitos não alteram o histórico.
-Os dados novos são armazenados junto aos campos existentes por App ID no próprio
-`data/alerts.json`, sem exigir migração ou remoção do arquivo.
-Se o envio de um alerta de novo recorde falhar, o evento fica pendente no mesmo JSON e é
-reapresentado no próximo envio elegível; após o envio bem-sucedido, a pendência é removida.
+diferentes e não apaga o registro anterior quando a moeda da consulta muda.
+
+### Jogo indisponível, gratuito ou sem preço
+
+Esses casos **não alteram o menor preço**, mas **atualizam o estado da promoção**: um jogo
+indisponível ou gratuito encerra a promoção ativa. Se ele voltar depois com o mesmo desconto,
+é tratado como promoção nova e gera alerta. Uma falha de consulta (erro de rede ou resposta
+inválida) não muda nada no histórico; se o jogo voltar com o mesmo desconto, não há novo alerta.
+Uma promoção com preço final `0` (por exemplo, 100% de desconto) é alertada normalmente, sem
+entrar no histórico de menor preço.
+
+### Novos recordes e pendências
+
+Um novo recorde que **não** pode ser alertado na hora (por exemplo, mesmo desconto dentro
+da janela de 7 dias, ou desconto abaixo do mínimo) fica **pendente** e sai no próximo alerta
+elegível, com a data em que foi registrado. O mesmo vale quando o envio ao Discord falha.
+Se surgirem vários recordes seguidos, o alerta mostra o menor preço atual e o último preço
+já anunciado. Depois do envio bem-sucedido a pendência é removida. Um empate de preço não é
+recorde. Com `--dry-run` nada é enviado nem gravado.
+
+### Formato no `alerts.json`
+
+Os campos novos ficam junto dos existentes, por App ID, sem exigir migração. Preços em
+centavos; `lowest_prices` e `pending_price_notifications` são indexados pela moeda (código de
+3 letras) e só aparecem quando há dados:
+
+```json
+{
+  "1091500": {
+    "is_on_sale": true,
+    "last_discount": 50,
+    "last_notified": "2026-11-19T18:00:00+00:00",
+    "last_price": 9000,
+    "lowest_prices": {
+      "BRL": {
+        "observed_at": "2026-11-20T18:00:00+00:00",
+        "price": 9000
+      }
+    },
+    "pending_price_notifications": {
+      "BRL": {
+        "previous": {
+          "observed_at": "2026-11-19T18:00:00+00:00",
+          "price": 10000
+        },
+        "record": {
+          "observed_at": "2026-11-20T18:00:00+00:00",
+          "price": 9000
+        }
+      }
+    }
+  }
+}
+```
+
+- `lowest_prices.<moeda>`: menor preço observado e quando foi visto.
+- `pending_price_notifications.<moeda>.record`: o novo recorde ainda não anunciado.
+- `pending_price_notifications.<moeda>.previous`: o último menor preço já anunciado.
 
 ---
 

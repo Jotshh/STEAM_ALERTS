@@ -15,7 +15,7 @@ from urllib.parse import urlparse
 
 import requests
 
-from .alert_manager import AlertStore, AlertStoreError
+from .alert_manager import AlertStore, AlertStoreError, PriceHistoryUpdate, normalize_currency
 from .deal_detector import evaluate
 from .discord_client import DiscordError, send_alert
 from .logger import setup_logging
@@ -85,6 +85,14 @@ def _valid_webhook(url: str) -> bool:
     )
 
 
+def _price_update_for_alert(store: AlertStore, appid: int, currency: str | None,
+                            price_update: PriceHistoryUpdate | None) -> PriceHistoryUpdate | None:
+    if price_update is not None and price_update.is_new_record:
+        return store.chain_with_pending(appid, price_update)
+    pending = store.get_pending_price_notification(appid, currency) if currency else None
+    return pending or price_update
+
+
 def run(games_path: Path, alerts_path: Path, webhook_url: str | None, *,
         dry_run: bool = False, fetch: Callable[..., Any] = fetch_deal,
         send: Callable[..., None] = send_alert,
@@ -116,31 +124,27 @@ def run(games_path: Path, alerts_path: Path, webhook_url: str | None, *,
         price_update = store.record_lowest_price(deal, now)
         logger.info("%s (%s): %d%% -> %s", deal.name, game.appid,
                     deal.discount_percent, decision.action.value)
-        if dry_run or price_update is None:
+        if dry_run:
             continue
 
+        currency = normalize_currency(deal.currency)
         if decision.should_notify:
-            pending_update = store.get_pending_price_notification(
-                game.appid, price_update.record.currency
-            )
-            notify_price_update = (
-                price_update if price_update.is_new_record
-                else pending_update or price_update
-            )
+            notify_update = _price_update_for_alert(store, game.appid, currency, price_update)
             try:
                 send(
                     webhook_url, deal, now, decision.previous_discount,
-                    session=session, price_update=notify_price_update,
+                    session=session, price_update=notify_update,
                 )
             except DiscordError as exc:
-                if notify_price_update.is_new_record:
-                    store.mark_price_notification_pending(game.appid, notify_price_update)
+                if notify_update is not None and notify_update.is_new_record:
+                    store.mark_price_notification_pending(game.appid, notify_update)
                 logger.error("Alerta de %s não enviado: %s", deal.name, exc)
                 send_failures += 1
                 continue
-            store.clear_pending_price_notification(
-                game.appid, price_update.record.currency
-            )
+            if currency:
+                store.clear_pending_price_notification(game.appid, currency)
+        elif price_update is not None and price_update.is_new_record:
+            store.mark_price_notification_pending(game.appid, price_update)
         store.apply(deal, decision, now)
 
     if not dry_run:

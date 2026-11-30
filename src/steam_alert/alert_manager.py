@@ -5,7 +5,7 @@ import json
 import logging
 import os
 import tempfile
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -57,6 +57,13 @@ def _is_currency_code(value: object) -> bool:
         and value.isascii()
         and value.isalpha()
     )
+
+
+def normalize_currency(value: object) -> str | None:
+    if not isinstance(value, str):
+        return None
+    code = value.strip().upper()
+    return code if _is_currency_code(code) else None
 
 
 def _parse_lowest_price(raw: object, currency: str) -> LowestPrice:
@@ -178,6 +185,14 @@ class AlertStore:
         state = self.get(appid)
         return state.pending_price_notifications.get(currency.upper()) if state else None
 
+    def chain_with_pending(
+            self, appid: int, update: PriceHistoryUpdate) -> PriceHistoryUpdate:
+        """Com recorde pendente na moeda, mantém o 'previous' original (o último anunciado)."""
+        pending = self.get_pending_price_notification(appid, update.record.currency)
+        if pending is None or not update.is_new_record:
+            return update
+        return replace(update, previous=pending.previous)
+
     def mark_price_notification_pending(
             self, appid: int, update: PriceHistoryUpdate) -> None:
         if not update.is_new_record or update.previous is None:
@@ -185,6 +200,7 @@ class AlertStore:
         state = self.get(appid)
         if state is None:
             raise AlertStoreError(f"estado ausente para appid {appid}")
+        update = self.chain_with_pending(appid, update)
         state.pending_price_notifications[update.record.currency] = update
 
     def clear_pending_price_notification(self, appid: int, currency: str) -> None:
@@ -193,14 +209,12 @@ class AlertStore:
             state.pending_price_notifications.pop(currency.upper(), None)
 
     def record_lowest_price(self, deal: Deal, now: datetime) -> PriceHistoryUpdate | None:
+        currency = normalize_currency(deal.currency)
         if (not deal.available or deal.is_free
                 or isinstance(deal.final_price, bool)
                 or not isinstance(deal.final_price, int)
                 or deal.final_price <= 0
-                or not isinstance(deal.currency, str)):
-            return None
-        currency = deal.currency.strip().upper()
-        if not _is_currency_code(currency):
+                or currency is None):
             return None
         if now.tzinfo is None:
             now = now.replace(tzinfo=timezone.utc)

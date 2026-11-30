@@ -55,13 +55,16 @@ def build_embed(deal: Deal, now: datetime, previous_discount: int | None = None,
     if price_update is not None:
         history = price_update.record
         if price_update.is_new_record and price_update.previous is not None:
+            value = (
+                f"Novo menor preço: **{format_price(history.price, history.currency)}**\n"
+                "Menor preço anterior: "
+                f"{format_price(price_update.previous.price, history.currency)}"
+            )
+            if history.observed_at < now:
+                value += f"\nRegistrado em {history.observed_at.astimezone(BRT):%d/%m/%Y %H:%M} (Brasília)"
             fields.append({
                 "name": "✨ NOVO MENOR PREÇO REGISTRADO!",
-                "value": (
-                    f"Novo menor preço: **{format_price(history.price, history.currency)}**\n"
-                    "Menor preço anterior: "
-                    f"{format_price(price_update.previous.price, history.currency)}"
-                ),
+                "value": value,
                 "inline": False,
             })
         else:
