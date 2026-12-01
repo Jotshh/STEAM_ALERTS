@@ -6,10 +6,10 @@
     "last_price": 3299
   },
   "1169040": {
-    "is_on_sale": false,
-    "last_discount": 0,
-    "last_notified": null,
-    "last_price": 4699
+    "is_on_sale": true,
+    "last_discount": 35,
+    "last_notified": "2026-12-01T00:13:53+00:00",
+    "last_price": 3054
   },
   "1274570": {
     "is_on_sale": false,
@@ -140,7 +140,7 @@
   "990080": {
     "is_on_sale": true,
     "last_discount": 90,
-    "last_notified": "2026-11-23T22:33:02+00:00",
+    "last_notified": "2026-12-01T00:13:53+00:00",
     "last_price": 2499
   }
 }
