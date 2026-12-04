@@ -41,6 +41,7 @@ O monitor roda sozinho a cada 30 minutos pelo GitHub Actions. Para executar na h
 - Cor do embed muda conforme o tamanho do desconto
 - Controle de duplicidade por App ID, desconto e estado da promoção
 - Histórico em `data/alerts.json`, salvo pelo próprio workflow com commit automático só quando há mudança
+- Menor preço observado por App ID e moeda, com data/hora e destaque de novo mínimo nos alertas
 - Tentativa de novo envio na próxima execução se o Discord falhar
 
 ---
@@ -55,6 +56,80 @@ O monitor roda sozinho a cada 30 minutos pelo GitHub Actions. Para executar na h
 | Mesmo desconto, 7 dias ou mais desde o último alerta | Sim |
 | Desconto caiu abaixo do mínimo ou a promoção acabou | Não, só atualiza o estado |
 | Nova promoção depois de uma encerrada | Sim |
+
+---
+
+## Histórico de Menor Preço
+
+Em cada consulta válida de um jogo com preço pago, o monitor registra em `data/alerts.json`
+o menor preço observado, em centavos, junto da moeda e da data/hora. Esse registro é
+atualizado mesmo quando o desconto fica abaixo do mínimo configurado para alertas.
+
+Quando o preço atual fica abaixo do mínimo já observado na mesma moeda, o embed destaca
+**NOVO MENOR PREÇO REGISTRADO** e mostra o preço anterior. Se o preço atual estiver acima
+do mínimo salvo, o embed informa que o jogo já foi encontrado por um preço inferior.
+Na primeira observação, o alerta deixa claro que se trata do primeiro preço visto pelo
+monitor — não de um recorde histórico da Steam.
+
+Cada moeda mantém um histórico independente: o monitor não converte nem compara moedas
+diferentes e não apaga o registro anterior quando a moeda da consulta muda.
+
+### Jogo indisponível, gratuito ou sem preço
+
+Esses casos **não alteram o menor preço**, mas **atualizam o estado da promoção**: um jogo
+indisponível ou gratuito encerra a promoção ativa. Se ele voltar depois com o mesmo desconto,
+é tratado como promoção nova e gera alerta. Uma falha de consulta (erro de rede ou resposta
+inválida) não muda nada no histórico; se o jogo voltar com o mesmo desconto, não há novo alerta.
+Uma promoção com preço final `0` (por exemplo, 100% de desconto) é alertada normalmente, sem
+entrar no histórico de menor preço.
+
+### Novos recordes e pendências
+
+Um novo recorde que **não** pode ser alertado na hora (por exemplo, mesmo desconto dentro
+da janela de 7 dias, ou desconto abaixo do mínimo) fica **pendente** e sai no próximo alerta
+elegível, com a data em que foi registrado. O mesmo vale quando o envio ao Discord falha.
+Se surgirem vários recordes seguidos, o alerta mostra o menor preço atual e o último preço
+já anunciado. Depois do envio bem-sucedido a pendência é removida. Um empate de preço não é
+recorde. Com `--dry-run` nada é enviado nem gravado.
+
+### Formato no `alerts.json`
+
+Os campos novos ficam junto dos existentes, por App ID, sem exigir migração. Preços em
+centavos; `lowest_prices` e `pending_price_notifications` são indexados pela moeda (código de
+3 letras) e só aparecem quando há dados:
+
+```json
+{
+  "1091500": {
+    "is_on_sale": true,
+    "last_discount": 50,
+    "last_notified": "2026-11-19T18:00:00+00:00",
+    "last_price": 9000,
+    "lowest_prices": {
+      "BRL": {
+        "observed_at": "2026-11-20T18:00:00+00:00",
+        "price": 9000
+      }
+    },
+    "pending_price_notifications": {
+      "BRL": {
+        "previous": {
+          "observed_at": "2026-11-19T18:00:00+00:00",
+          "price": 10000
+        },
+        "record": {
+          "observed_at": "2026-11-20T18:00:00+00:00",
+          "price": 9000
+        }
+      }
+    }
+  }
+}
+```
+
+- `lowest_prices.<moeda>`: menor preço observado e quando foi visto.
+- `pending_price_notifications.<moeda>.record`: o novo recorde ainda não anunciado.
+- `pending_price_notifications.<moeda>.previous`: o último menor preço já anunciado.
 
 ---
 
