@@ -32,7 +32,7 @@
   "1621690": {
     "is_on_sale": true,
     "last_discount": 40,
-    "last_notified": "2026-11-26T22:48:02+00:00",
+    "last_notified": "2026-12-04T09:06:01+00:00",
     "last_price": 3599
   },
   "1817070": {
@@ -51,7 +51,7 @@
     "is_on_sale": true,
     "last_discount": 60,
     "last_notified": "2026-11-30T01:47:28+00:00",
-    "last_price": 4760
+    "last_price": 3560
   },
   "2142790": {
     "is_on_sale": false,
@@ -60,10 +60,10 @@
     "last_price": 4449
   },
   "2208570": {
-    "is_on_sale": false,
-    "last_discount": 0,
-    "last_notified": null,
-    "last_price": 4099
+    "is_on_sale": true,
+    "last_discount": 40,
+    "last_notified": "2026-12-04T09:06:01+00:00",
+    "last_price": 2459
   },
   "2408820": {
     "is_on_sale": false,
@@ -84,10 +84,10 @@
     "last_price": 4699
   },
   "381210": {
-    "is_on_sale": false,
-    "last_discount": 0,
-    "last_notified": null,
-    "last_price": 6999
+    "is_on_sale": true,
+    "last_discount": 60,
+    "last_notified": "2026-12-04T09:06:01+00:00",
+    "last_price": 2799
   },
   "413150": {
     "is_on_sale": false,
@@ -134,7 +134,7 @@
   "960090": {
     "is_on_sale": true,
     "last_discount": 80,
-    "last_notified": "2026-11-26T22:48:02+00:00",
+    "last_notified": "2026-12-04T09:06:01+00:00",
     "last_price": 557
   },
   "990080": {
