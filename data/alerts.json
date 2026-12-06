@@ -96,10 +96,10 @@
     "last_price": 2499
   },
   "4158870": {
-    "is_on_sale": false,
-    "last_discount": 0,
-    "last_notified": null,
-    "last_price": 6399
+    "is_on_sale": true,
+    "last_discount": 30,
+    "last_notified": "2026-12-06T08:31:00+00:00",
+    "last_price": 4479
   },
   "495420": {
     "is_on_sale": false,
