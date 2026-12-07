@@ -132,15 +132,15 @@
     "last_price": 5990
   },
   "960090": {
-    "is_on_sale": true,
-    "last_discount": 80,
+    "is_on_sale": false,
+    "last_discount": 0,
     "last_notified": "2026-12-04T09:06:01+00:00",
-    "last_price": 557
+    "last_price": 2789
   },
   "990080": {
-    "is_on_sale": true,
-    "last_discount": 90,
+    "is_on_sale": false,
+    "last_discount": 0,
     "last_notified": "2026-12-01T00:13:53+00:00",
-    "last_price": 2499
+    "last_price": 24999
   }
 }
