@@ -3,144 +3,288 @@
     "is_on_sale": true,
     "last_discount": 50,
     "last_notified": "2026-12-17T18:53:47+00:00",
-    "last_price": 1649
+    "last_price": 1649,
+    "lowest_prices": {
+      "BRL": {
+        "observed_at": "2026-12-19T07:39:15+00:00",
+        "price": 1649
+      }
+    }
   },
   "1169040": {
     "is_on_sale": true,
     "last_discount": 35,
     "last_notified": "2026-12-17T18:53:47+00:00",
-    "last_price": 3054
+    "last_price": 3054,
+    "lowest_prices": {
+      "BRL": {
+        "observed_at": "2026-12-19T07:39:15+00:00",
+        "price": 3054
+      }
+    }
   },
   "1274570": {
     "is_on_sale": true,
     "last_discount": 50,
     "last_notified": "2026-12-17T18:53:47+00:00",
-    "last_price": 1649
+    "last_price": 1649,
+    "lowest_prices": {
+      "BRL": {
+        "observed_at": "2026-12-19T07:39:15+00:00",
+        "price": 1649
+      }
+    }
   },
   "1326470": {
     "is_on_sale": true,
     "last_discount": 73,
     "last_notified": "2026-12-17T18:53:47+00:00",
-    "last_price": 2402
+    "last_price": 2402,
+    "lowest_prices": {
+      "BRL": {
+        "observed_at": "2026-12-19T07:39:15+00:00",
+        "price": 2402
+      }
+    }
   },
   "1455840": {
     "is_on_sale": true,
     "last_discount": 35,
     "last_notified": "2026-12-17T18:53:47+00:00",
-    "last_price": 1812
+    "last_price": 1812,
+    "lowest_prices": {
+      "BRL": {
+        "observed_at": "2026-12-19T07:39:15+00:00",
+        "price": 1812
+      }
+    }
   },
   "1621690": {
     "is_on_sale": true,
     "last_discount": 40,
     "last_notified": "2026-12-17T18:53:47+00:00",
-    "last_price": 3599
+    "last_price": 3599,
+    "lowest_prices": {
+      "BRL": {
+        "observed_at": "2026-12-19T07:39:15+00:00",
+        "price": 3599
+      }
+    }
   },
   "1817070": {
     "is_on_sale": true,
     "last_discount": 60,
     "last_notified": "2026-12-17T18:53:47+00:00",
-    "last_price": 9996
+    "last_price": 9996,
+    "lowest_prices": {
+      "BRL": {
+        "observed_at": "2026-12-19T07:39:15+00:00",
+        "price": 9996
+      }
+    }
   },
   "1888930": {
     "is_on_sale": true,
     "last_discount": 50,
     "last_notified": "2026-12-17T18:53:47+00:00",
-    "last_price": 12495
+    "last_price": 12495,
+    "lowest_prices": {
+      "BRL": {
+        "observed_at": "2026-12-19T07:39:15+00:00",
+        "price": 12495
+      }
+    }
   },
   "2138720": {
     "is_on_sale": true,
     "last_discount": 60,
     "last_notified": "2026-12-14T23:07:48+00:00",
-    "last_price": 3560
+    "last_price": 3560,
+    "lowest_prices": {
+      "BRL": {
+        "observed_at": "2026-12-19T07:39:15+00:00",
+        "price": 3560
+      }
+    }
   },
   "2142790": {
     "is_on_sale": true,
     "last_discount": 20,
     "last_notified": "2026-12-17T18:53:47+00:00",
-    "last_price": 3559
+    "last_price": 3559,
+    "lowest_prices": {
+      "BRL": {
+        "observed_at": "2026-12-19T07:39:15+00:00",
+        "price": 3559
+      }
+    }
   },
   "2208570": {
     "is_on_sale": true,
     "last_discount": 40,
     "last_notified": "2026-12-18T19:28:19+00:00",
-    "last_price": 2459
+    "last_price": 2459,
+    "lowest_prices": {
+      "BRL": {
+        "observed_at": "2026-12-19T07:39:15+00:00",
+        "price": 2459
+      }
+    }
   },
   "2408820": {
     "is_on_sale": true,
     "last_discount": 40,
     "last_notified": "2026-12-17T18:53:47+00:00",
-    "last_price": 2159
+    "last_price": 2159,
+    "lowest_prices": {
+      "BRL": {
+        "observed_at": "2026-12-19T07:39:15+00:00",
+        "price": 2159
+      }
+    }
   },
   "2784470": {
     "is_on_sale": true,
     "last_discount": 55,
     "last_notified": "2026-12-17T18:53:47+00:00",
-    "last_price": 1799
+    "last_price": 1799,
+    "lowest_prices": {
+      "BRL": {
+        "observed_at": "2026-12-19T07:39:15+00:00",
+        "price": 1799
+      }
+    }
   },
   "341800": {
     "is_on_sale": true,
     "last_discount": 67,
     "last_notified": "2026-12-17T18:53:47+00:00",
-    "last_price": 1550
+    "last_price": 1550,
+    "lowest_prices": {
+      "BRL": {
+        "observed_at": "2026-12-19T07:39:15+00:00",
+        "price": 1550
+      }
+    }
   },
   "381210": {
     "is_on_sale": true,
     "last_discount": 60,
     "last_notified": "2026-12-18T19:28:19+00:00",
-    "last_price": 2799
+    "last_price": 2799,
+    "lowest_prices": {
+      "BRL": {
+        "observed_at": "2026-12-19T07:39:15+00:00",
+        "price": 2799
+      }
+    }
   },
   "413150": {
     "is_on_sale": true,
     "last_discount": 40,
     "last_notified": "2026-12-17T18:53:47+00:00",
-    "last_price": 1499
+    "last_price": 1499,
+    "lowest_prices": {
+      "BRL": {
+        "observed_at": "2026-12-19T07:39:15+00:00",
+        "price": 1499
+      }
+    }
   },
   "4158870": {
     "is_on_sale": true,
     "last_discount": 30,
     "last_notified": "2026-12-17T18:53:47+00:00",
-    "last_price": 4479
+    "last_price": 4479,
+    "lowest_prices": {
+      "BRL": {
+        "observed_at": "2026-12-19T07:39:15+00:00",
+        "price": 4479
+      }
+    }
   },
   "495420": {
     "is_on_sale": true,
     "last_discount": 75,
     "last_notified": "2026-12-17T18:53:47+00:00",
-    "last_price": 1999
+    "last_price": 1999,
+    "lowest_prices": {
+      "BRL": {
+        "observed_at": "2026-12-19T07:39:15+00:00",
+        "price": 1999
+      }
+    }
   },
   "548430": {
     "is_on_sale": true,
     "last_discount": 70,
     "last_notified": "2026-12-12T08:35:04+00:00",
-    "last_price": 2219
+    "last_price": 2219,
+    "lowest_prices": {
+      "BRL": {
+        "observed_at": "2026-12-19T07:39:15+00:00",
+        "price": 2219
+      }
+    }
   },
   "606150": {
     "is_on_sale": true,
     "last_discount": 90,
     "last_notified": "2026-12-14T23:07:48+00:00",
-    "last_price": 410
+    "last_price": 410,
+    "lowest_prices": {
+      "BRL": {
+        "observed_at": "2026-12-19T07:39:15+00:00",
+        "price": 410
+      }
+    }
   },
   "648800": {
     "is_on_sale": true,
     "last_discount": 33,
     "last_notified": "2026-12-17T18:53:47+00:00",
-    "last_price": 4555
+    "last_price": 4555,
+    "lowest_prices": {
+      "BRL": {
+        "observed_at": "2026-12-19T07:39:15+00:00",
+        "price": 4555
+      }
+    }
   },
   "728880": {
     "is_on_sale": true,
     "last_discount": 75,
     "last_notified": "2026-12-17T18:53:47+00:00",
-    "last_price": 1497
+    "last_price": 1497,
+    "lowest_prices": {
+      "BRL": {
+        "observed_at": "2026-12-19T07:39:15+00:00",
+        "price": 1497
+      }
+    }
   },
   "960090": {
     "is_on_sale": true,
     "last_discount": 65,
     "last_notified": "2026-12-17T18:53:47+00:00",
-    "last_price": 976
+    "last_price": 976,
+    "lowest_prices": {
+      "BRL": {
+        "observed_at": "2026-12-19T07:39:15+00:00",
+        "price": 976
+      }
+    }
   },
   "990080": {
     "is_on_sale": true,
     "last_discount": 90,
     "last_notified": "2026-12-17T18:53:47+00:00",
-    "last_price": 2499
+    "last_price": 2499,
+    "lowest_prices": {
+      "BRL": {
+        "observed_at": "2026-12-19T07:39:15+00:00",
+        "price": 2499
+      }
+    }
   }
 }
