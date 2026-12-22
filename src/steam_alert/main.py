@@ -15,7 +15,7 @@ from urllib.parse import urlparse
 
 import requests
 
-from .alert_manager import AlertStore, AlertStoreError
+from .alert_manager import AlertStore, AlertStoreError, PriceHistoryUpdate, normalize_currency
 from .deal_detector import evaluate
 from .discord_client import DiscordError, send_alert
 from .logger import setup_logging
@@ -38,6 +38,7 @@ class Game:
     appid: int
     min_discount: int
     enabled: bool = True
+    max_price: int | None = None
 
 
 def _is_int(value: object) -> bool:
@@ -60,19 +61,32 @@ def load_games(path: Path) -> list[Game]:
         if not isinstance(item, dict):
             raise ConfigError(f"item {index}: deve ser um objeto")
         name, appid = item.get("name"), item.get("appid")
-        min_discount, enabled = item.get("min_discount"), item.get("enabled", True)
+        min_discount = item.get("min_discount")
+        max_price = item.get("max_price")
+        enabled = item.get("enabled", True)
         if not isinstance(name, str) or not name.strip():
             raise ConfigError(f"item {index}: 'name' inválido")
         if not _is_int(appid) or appid <= 0:
             raise ConfigError(f"item {index}: 'appid' deve ser inteiro positivo")
         if not _is_int(min_discount) or not 0 <= min_discount <= 100:
             raise ConfigError(f"item {index}: 'min_discount' deve estar entre 0 e 100")
+        if max_price is not None and (
+                not _is_int(max_price) or max_price < 0):
+            raise ConfigError(
+                f"item {index}: 'max_price' deve ser inteiro não negativo em centavos"
+            )
         if not isinstance(enabled, bool):
             raise ConfigError(f"item {index}: 'enabled' deve ser true ou false")
         if appid in seen:
             raise ConfigError(f"item {index}: appid {appid} duplicado")
         seen.add(appid)
-        games.append(Game(name.strip(), appid, min_discount, enabled))
+        games.append(Game(
+            name=name.strip(),
+            appid=appid,
+            min_discount=min_discount,
+            enabled=enabled,
+            max_price=max_price,
+        ))
     return games
 
 
@@ -83,6 +97,14 @@ def _valid_webhook(url: str) -> bool:
         host in ("discord.com", "discordapp.com")
         or host.endswith((".discord.com", ".discordapp.com"))
     )
+
+
+def _price_update_for_alert(store: AlertStore, appid: int, currency: str | None,
+                            price_update: PriceHistoryUpdate | None) -> PriceHistoryUpdate | None:
+    if price_update is not None and price_update.is_new_record:
+        return store.chain_with_pending(appid, price_update)
+    pending = store.get_pending_price_notification(appid, currency) if currency else None
+    return pending or price_update
 
 
 def run(games_path: Path, alerts_path: Path, webhook_url: str | None, *,
@@ -112,19 +134,34 @@ def run(games_path: Path, alerts_path: Path, webhook_url: str | None, *,
             fetch_failures += 1
             continue
 
-        decision = evaluate(deal, game.min_discount, store.get(game.appid), now)
+        decision = evaluate(
+            deal, game.min_discount, store.get(game.appid), now,
+            max_price=game.max_price,
+        )
+        price_update = store.record_lowest_price(deal, now)
         logger.info("%s (%s): %d%% -> %s", deal.name, game.appid,
                     deal.discount_percent, decision.action.value)
         if dry_run:
             continue
 
+        currency = normalize_currency(deal.currency)
         if decision.should_notify:
+            notify_update = _price_update_for_alert(store, game.appid, currency, price_update)
             try:
-                send(webhook_url, deal, now, decision.previous_discount, session=session)
+                send(
+                    webhook_url, deal, now, decision.previous_discount,
+                    session=session, price_update=notify_update,
+                )
             except DiscordError as exc:
+                if notify_update is not None and notify_update.is_new_record:
+                    store.mark_price_notification_pending(game.appid, notify_update)
                 logger.error("Alerta de %s não enviado: %s", deal.name, exc)
                 send_failures += 1
                 continue
+            if currency:
+                store.clear_pending_price_notification(game.appid, currency)
+        elif price_update is not None and price_update.is_new_record:
+            store.mark_price_notification_pending(game.appid, price_update)
         store.apply(deal, decision, now)
 
     if not dry_run:
