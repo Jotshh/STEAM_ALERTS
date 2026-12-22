@@ -215,6 +215,28 @@ def test_disabled_game_ignored(tmp_path, make_deal):
     assert e.run() == 0 and e.sent == []
 
 
+def test_max_price_blocks_alert_above_limit(tmp_path, make_deal):
+    games = tmp_path / "games.json"
+    alerts = tmp_path / "alerts.json"
+    games.write_text(json.dumps([
+        {"name": "Cyberpunk 2077", "appid": 1091500, "min_discount": 30,
+         "max_price": 9000, "enabled": True}
+    ]))
+    sent = []
+
+    deal = make_deal(50, initial=19999)
+    result = run(
+        games, alerts, WEBHOOK,
+        fetch=lambda appid, name, **kw: deal,
+        send=lambda *args, **kw: sent.append(args),
+        now_fn=lambda: T0,
+        sleep=lambda seconds: None,
+    )
+
+    assert result == 0
+    assert sent == []
+
+
 @pytest.mark.parametrize("webhook", [None, "", "http://discord.com/api/webhooks/1/x",
                                      "https://evil.example/api/webhooks/1/x"])
 def test_invalid_webhook(env, webhook):
@@ -226,6 +248,8 @@ def test_invalid_webhook(env, webhook):
     '[{"name": "a", "appid": "1", "min_discount": 10}]',
     '[{"name": "a", "appid": 1, "min_discount": 101}]',
     '[{"name": "a", "appid": 1, "min_discount": 10, "enabled": "yes"}]',
+    '[{"name": "a", "appid": 1, "min_discount": 10, "max_price": -1}]',
+    '[{"name": "a", "appid": 1, "min_discount": 10, "max_price": "10000"}]',
     '[{"name": "a", "appid": 1, "min_discount": 10}, {"name": "b", "appid": 1, "min_discount": 10}]',
 ])
 def test_invalid_games_config(tmp_path, content):

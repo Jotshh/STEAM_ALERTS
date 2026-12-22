@@ -38,6 +38,7 @@ class Game:
     appid: int
     min_discount: int
     enabled: bool = True
+    max_price: int | None = None
 
 
 def _is_int(value: object) -> bool:
@@ -60,19 +61,32 @@ def load_games(path: Path) -> list[Game]:
         if not isinstance(item, dict):
             raise ConfigError(f"item {index}: deve ser um objeto")
         name, appid = item.get("name"), item.get("appid")
-        min_discount, enabled = item.get("min_discount"), item.get("enabled", True)
+        min_discount = item.get("min_discount")
+        max_price = item.get("max_price")
+        enabled = item.get("enabled", True)
         if not isinstance(name, str) or not name.strip():
             raise ConfigError(f"item {index}: 'name' inválido")
         if not _is_int(appid) or appid <= 0:
             raise ConfigError(f"item {index}: 'appid' deve ser inteiro positivo")
         if not _is_int(min_discount) or not 0 <= min_discount <= 100:
             raise ConfigError(f"item {index}: 'min_discount' deve estar entre 0 e 100")
+        if max_price is not None and (
+                not _is_int(max_price) or max_price < 0):
+            raise ConfigError(
+                f"item {index}: 'max_price' deve ser inteiro não negativo em centavos"
+            )
         if not isinstance(enabled, bool):
             raise ConfigError(f"item {index}: 'enabled' deve ser true ou false")
         if appid in seen:
             raise ConfigError(f"item {index}: appid {appid} duplicado")
         seen.add(appid)
-        games.append(Game(name.strip(), appid, min_discount, enabled))
+        games.append(Game(
+            name=name.strip(),
+            appid=appid,
+            min_discount=min_discount,
+            enabled=enabled,
+            max_price=max_price,
+        ))
     return games
 
 
@@ -120,7 +134,10 @@ def run(games_path: Path, alerts_path: Path, webhook_url: str | None, *,
             fetch_failures += 1
             continue
 
-        decision = evaluate(deal, game.min_discount, store.get(game.appid), now)
+        decision = evaluate(
+            deal, game.min_discount, store.get(game.appid), now,
+            max_price=game.max_price,
+        )
         price_update = store.record_lowest_price(deal, now)
         logger.info("%s (%s): %d%% -> %s", deal.name, game.appid,
                     deal.discount_percent, decision.action.value)

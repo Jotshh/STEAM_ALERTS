@@ -41,21 +41,23 @@ class Decision:
         return self.action in ON_SALE_ACTIONS
 
 
-def is_valid_sale(deal: Deal, min_discount: int) -> bool:
+def is_valid_sale(deal: Deal, min_discount: int, max_price: int | None = None) -> bool:
     return (
         deal.available
         and not deal.is_free
         and deal.discount_percent > 0
         and deal.final_price < deal.initial_price
         and deal.discount_percent >= min_discount
+        and (max_price is None or deal.final_price <= max_price)
     )
 
 
 def evaluate(deal: Deal, min_discount: int, state: AlertState | None,
-             now: datetime, repeat_after: timedelta = REPEAT_AFTER) -> Decision:
+             now: datetime, repeat_after: timedelta = REPEAT_AFTER,
+             max_price: int | None = None) -> Decision:
     was_on_sale = state is not None and state.is_on_sale
 
-    if not is_valid_sale(deal, min_discount):
+    if not is_valid_sale(deal, min_discount, max_price):
         return Decision(Action.SALE_ENDED if was_on_sale else Action.NO_SALE)
 
     if not was_on_sale:
