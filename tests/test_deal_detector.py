@@ -21,6 +21,21 @@ def test_sale_equal_threshold(make_deal):
     assert evaluate(make_deal(50), 50, None, NOW).action == Action.NEW_SALE
 
 
+def test_sale_at_max_price(make_deal):
+    d = evaluate(make_deal(50, initial=20000), 50, None, NOW, max_price=10000)
+    assert d.action == Action.NEW_SALE
+
+
+def test_sale_above_max_price(make_deal):
+    d = evaluate(make_deal(40, initial=20000), 30, None, NOW, max_price=10000)
+    assert d.action == Action.NO_SALE
+
+
+def test_sale_above_max_price_ends_active_sale(make_deal):
+    d = evaluate(make_deal(50, initial=20000), 20, state(50), NOW, max_price=9000)
+    assert d.action == Action.SALE_ENDED and not d.is_on_sale
+
+
 def test_discount_below_threshold(make_deal):
     d = evaluate(make_deal(30), 50, None, NOW)
     assert d.action == Action.NO_SALE and not d.should_notify

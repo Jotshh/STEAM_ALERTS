@@ -35,6 +35,7 @@ O monitor roda sozinho a cada 30 minutos pelo GitHub Actions. Para executar na h
 ## Funcionalidades
 
 - Monitoramento de vários jogos ao mesmo tempo, cada um com desconto mínimo próprio
+- Limite opcional de preço máximo por jogo
 - Adicionar, remover ou pausar jogos só editando `config/games.json`
 - Alerta em embed do Discord com imagem, preço original, preço promocional, desconto, economia, link da Steam e horário
 - Identidade do alerta no Discord: **Promoção na Steam**; o título do embed mostra também o nome do jogo
@@ -51,6 +52,8 @@ O monitor roda sozinho a cada 30 minutos pelo GitHub Actions. Para executar na h
 | Situação | Alerta? |
 |---|---|
 | Promoção nova (desconto igual ou acima do mínimo) | Sim |
+| Promoção dentro do limite de preço máximo configurado | Sim |
+| Preço final acima do limite máximo configurado | Não |
 | Desconto mudou, para mais ou para menos, ainda acima do mínimo | Sim, a qualquer momento |
 | Mesmo desconto, menos de 7 dias desde o último alerta | Não |
 | Mesmo desconto, 7 dias ou mais desde o último alerta | Sim |
@@ -183,7 +186,8 @@ Abra [`config/games.json`](./config/games.json) e adicione um objeto dentro da l
 2. Copie o número que aparece depois de `/app/` na URL. Por exemplo, em `store.steampowered.com/app/1245620/` o App ID é `1245620`.
 3. Use o nome que deseja ver nos alertas do Discord.
 4. Defina `min_discount` com o desconto mínimo que deve gerar um alerta.
-5. Mantenha `enabled` como `true` para ativar o jogo.
+5. Opcionalmente, defina `max_price` em centavos para limitar o preço final.
+6. Mantenha `enabled` como `true` para ativar o jogo.
 
 Exemplo com Elden Ring:
 
@@ -193,6 +197,7 @@ Exemplo com Elden Ring:
     "name": "Elden Ring",
     "appid": 1245620,
     "min_discount": 20,
+    "max_price": 10000,
     "enabled": true
   }
 ]
@@ -220,6 +225,7 @@ Ao adicionar outros jogos, separa cada objeto por uma vírgula:
 - `name`: nome exibido nos logs e nos alertas.
 - `appid`: número inteiro positivo da página do jogo na Steam. Não use o nome do jogo no lugar do número.
 - `min_discount`: desconto mínimo necessário, de `0` a `100`. O alerta só será enviado enquanto houver promoção ativa.
+- `max_price`: opcional. Preço máximo aceito em centavos. Por exemplo, `10000` aceita jogos até R$ 100,00. Quando omitido, não há limite de preço.
 - `enabled`: `true` monitora o jogo; `false` pausa o monitoramento sem precisar removê-lo.
 - Cada App ID deve aparecer uma única vez no arquivo.
 - Ao remover um jogo, exclua seu objeto completo e ajuste a vírgula do item anterior ou seguinte.
